@@ -1,3 +1,4 @@
+#include "chip8.h"
 #include "renderer.h"
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_init.h>
@@ -15,9 +16,7 @@ int main(int argc, char *argv[]) {
 
     try {
         Renderer renderer(10);
-        renderer.setPixel(0, 0);
-        renderer.setPixel(5, 2);
-
+        Chip8 chip8;
         bool running = true;
         while (running) {
             SDL_Event event;
@@ -26,7 +25,7 @@ int main(int argc, char *argv[]) {
                     running = false;
                 }
             }
-            renderer.render();
+            renderer.render(chip8.display());
             SDL_Delay(16);
         }
     } catch (const std::exception &e) {
