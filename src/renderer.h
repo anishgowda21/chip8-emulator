@@ -2,7 +2,6 @@
 #include "chip8.h"
 #include <SDL3/SDL_render.h>
 #include <SDL3/SDL_video.h>
-#include <array>
 
 class Renderer {
   public:

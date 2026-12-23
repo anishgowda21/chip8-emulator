@@ -5,8 +5,16 @@
 #include <SDL3/SDL_log.h>
 #include <SDL3/SDL_main.h>
 #include <exception>
+#include <iostream>
 
 int main(int argc, char *argv[]) {
+    if (argc != 2) {
+        std::cerr << "Usage: ./chip8 <Rom path>" << std::endl;
+        return 1;
+    }
+
+    std::string romPath = argv[1];
+
     if (!SDL_Init(SDL_INIT_VIDEO)) {
         SDL_Log("SDL_Init failed: %s", SDL_GetError());
         return 1;
@@ -17,6 +25,7 @@ int main(int argc, char *argv[]) {
     try {
         Renderer renderer(10);
         Chip8 chip8;
+        chip8.loadRom(romPath);
         bool running = true;
         while (running) {
             SDL_Event event;

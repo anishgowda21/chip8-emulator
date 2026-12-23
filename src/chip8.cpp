@@ -1,5 +1,8 @@
 #include "chip8.h"
 #include <algorithm>
+#include <fstream>
+#include <ios>
+#include <stdexcept>
 
 namespace {
 /*
@@ -47,6 +50,29 @@ constexpr std::array<std::uint8_t, 80> FONT = {
 
 Chip8::Chip8() {
     std::copy(FONT.begin(), FONT.end(), memory.begin());
+}
+
+void Chip8::loadRom(const std::string &path) {
+    std::ifstream file(path, std::ios::binary | std::ios::ate);
+    if (!file) {
+        throw std::runtime_error("Cannot open ROM: " + path);
+    }
+
+    std::streamsize size = file.tellg();
+
+    if (size < 0 || static_cast<std::size_t>(size) > (memory.size() - 0x200)) {
+        throw std::runtime_error("ROM too large");
+    }
+
+    file.seekg(0);
+
+    /*
+    File streams were designed around text, so std::ifstream works in char.
+    In C++, char is also allowed to access the bytes of any object, so this cast is safe.
+    */
+    if (!file.read(reinterpret_cast<char *>(memory.data() + 0x200), size)) {
+        throw std::runtime_error("Failed to read ROM: " + path);
+    }
 }
 
 bool Chip8::setPixel(int x, int y) {
