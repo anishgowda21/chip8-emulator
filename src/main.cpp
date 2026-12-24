@@ -1,6 +1,7 @@
 #include "chip8.h"
 #include "renderer.h"
 #include <SDL3/SDL.h>
+#include <SDL3/SDL_events.h>
 #include <SDL3/SDL_init.h>
 #include <SDL3/SDL_log.h>
 #include <SDL3/SDL_main.h>
@@ -8,6 +9,32 @@
 #include <iostream>
 
 constexpr int INSTRUCTIONS_PER_FRAME = 10;
+/*
+CHIP-8        Keyboard
+1 2 3 C       1 2 3 4
+4 5 6 D       Q W E R
+7 8 9 E       A S D F
+A 0 B F       Z X C V
+position in the array = CHIP-8 key
+*/
+constexpr SDL_Scancode KEYMAP[16] = {
+    SDL_SCANCODE_X,
+    SDL_SCANCODE_1,
+    SDL_SCANCODE_2,
+    SDL_SCANCODE_3,
+    SDL_SCANCODE_Q,
+    SDL_SCANCODE_W,
+    SDL_SCANCODE_E,
+    SDL_SCANCODE_A,
+    SDL_SCANCODE_S,
+    SDL_SCANCODE_D,
+    SDL_SCANCODE_Z,
+    SDL_SCANCODE_C,
+    SDL_SCANCODE_4,
+    SDL_SCANCODE_R,
+    SDL_SCANCODE_F,
+    SDL_SCANCODE_V,
+};
 
 int main(int argc, char *argv[]) {
     if (argc != 2) {
@@ -35,10 +62,18 @@ int main(int argc, char *argv[]) {
                 if (event.type == SDL_EVENT_QUIT) {
                     running = false;
                 }
+                if (event.type == SDL_EVENT_KEY_DOWN || event.type == SDL_EVENT_KEY_UP) {
+                    for (int k = 0; k < 16; k++) {
+                        if (event.key.scancode == KEYMAP[k]) {
+                            chip8.setKey(k, event.type == SDL_EVENT_KEY_DOWN);
+                        }
+                    }
+                }
             }
             for (int n = 0; n < INSTRUCTIONS_PER_FRAME; n++) {
                 chip8.step();
             }
+            chip8.tickTimers();
             renderer.render(chip8.display());
             SDL_Delay(16);
         }

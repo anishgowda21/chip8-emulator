@@ -224,6 +224,35 @@ void Chip8::step() {
     case 0xC000:
         v[x] = dist(rng) & nn;
         break;
+    case 0xD000: {
+        int startX = v[x] & (COLS - 1);
+        int startY = v[y] & (ROWS - 1);
+        v[0xF] = 0;
+
+        for (int row = 0; row < n && startY + row < ROWS; row++) {
+            std::uint8_t bits = memory.at(i + row);
+            for (int col = 0; col < 8 && startX + col < COLS; col++) {
+                if ((bits & (0x80 >> col)) && setPixel(startX + col, startY + row)) {
+                    v[0xF] = 1;
+                }
+            }
+        }
+        break;
+    }
+    case 0xE000: {
+        if (nn == 0x9E) {
+            if (keys[v[x] & 0xF]) {
+                pc += 2;
+            }
+        } else if (nn == 0xA1) {
+            if (!keys[v[x] & 0xF]) {
+                pc += 2;
+            }
+        } else {
+            throw std::runtime_error("Unknown opcode " + std::to_string(opcode));
+        }
+        break;
+    }
     case 0xF000: {
         switch (nn) {
         case 0x07:
@@ -238,6 +267,23 @@ void Chip8::step() {
         case 0x1E:
             i += v[x];
             break;
+        case 0x0A: {
+            if (waitingKey < 0) {
+                for (int k = 0; k < 16; k++) {
+                    if (keys[k]) {
+                        waitingKey = k;
+                        break;
+                    }
+                }
+                pc -= 2;
+            } else if (keys[waitingKey]) {
+                pc -= 2;
+            } else {
+                v[x] = waitingKey;
+                waitingKey = -1;
+            }
+            break;
+        }
         case 0x29:
             // VX will have what to draw ans we just get its address
             i = (v[x] & 0x0F) * 5;
@@ -262,24 +308,20 @@ void Chip8::step() {
         }
         break;
     }
-    case 0xD000: {
-        int startX = v[x] & (COLS - 1);
-        int startY = v[y] & (ROWS - 1);
-        v[0xF] = 0;
-
-        for (int row = 0; row < n && startY + row < ROWS; row++) {
-            std::uint8_t bits = memory.at(i + row);
-            for (int col = 0; col < 8 && startX + col < COLS; col++) {
-                if ((bits & (0x80 >> col)) && setPixel(startX + col, startY + row)) {
-                    v[0xF] = 1;
-                }
-            }
-        }
-        break;
-    }
     default:
         throw std::runtime_error("Unknown opcode " + std::to_string(opcode));
     }
+}
+
+void Chip8::setKey(int key, bool down) {
+    keys.at(key) = down;
+}
+
+void Chip8::tickTimers() {
+    if (delayTimer > 0)
+        delayTimer--;
+    if (soundTimer > 0)
+        soundTimer--;
 }
 
 bool Chip8::setPixel(int x, int y) {

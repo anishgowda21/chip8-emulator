@@ -32,4 +32,5 @@ class Chip8 {
     std::uint8_t sp = 0;      // stack pointer
     std::uint8_t delayTimer = 0;
     std::uint8_t soundTimer = 0;
+    int waitingKey = -1; 
 };
