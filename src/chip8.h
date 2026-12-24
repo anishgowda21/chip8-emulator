@@ -1,13 +1,24 @@
 #pragma once
 #include <array>
 
+enum class Mode {
+    Chip8,
+    SuperChip
+};
+
 class Chip8 {
   public:
     static constexpr int COLS = 64;
     static constexpr int ROWS = 32;
-    using Display = std::array<bool, COLS * ROWS>; // 64 x 32 pixels:Disply
+    static constexpr int MAX_COLS = 128;
+    static constexpr int MAX_ROWS = 64;
+    using Display = std::array<bool, MAX_COLS * MAX_ROWS>;
 
-    Chip8();
+    explicit Chip8(Mode mode);
+
+    int width() { return highres ? MAX_COLS : COLS; }
+
+    int height() { return highres ? MAX_ROWS : ROWS; }
     void loadRom(const std::string &path);
     void step();       // runs one instruction
     void tickTimers(); // call 60 times a second
@@ -22,6 +33,8 @@ class Chip8 {
   private:
     bool setPixel(int x, int y);
 
+    Mode mode;
+    bool highres;
     std::array<std::uint8_t, 4096> memory{}; // 4KB Memory
     std::array<std::uint8_t, 16> v{};        // general-purpose variable registers
     std::array<std::uint16_t, 16> stack{};
