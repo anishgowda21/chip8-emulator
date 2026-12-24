@@ -107,21 +107,59 @@ void Chip8::step() {
     int nnn = opcode & 0x0FFF;
 
     switch (opcode & 0xF000) {
-    case 0x1000:
-        pc = nnn;
-        break;
-    case 0x6000:
-        v[x] = nn;
-        break;
     case 0x0000:
         if (opcode == 0x00E0) {
             pixels.fill(false);
+        } else if (opcode == 0x00EE) {
+            if (sp == 0) {
+                throw std::runtime_error("Stack underflow");
+            }
+            pc = stack[--sp];
         } else {
             throw std::runtime_error("Unknown opcode " + std::to_string(opcode));
         }
         break;
+    case 0x1000:
+        pc = nnn;
+        break;
+    case 0x2000:
+        if (sp >= stack.size()) {
+            throw std::runtime_error("Stack overflow");
+        }
+        stack[sp++] = pc;
+        pc = nnn;
+        break;
+    case 0x3000:
+        if (v[x] == nn) {
+            pc += 2;
+        }
+        break;
+    case 0x4000:
+        if (v[x] != nn) {
+            pc += 2;
+        }
+        break;
+    case 0x5000:
+        if (n != 0) {
+            throw std::runtime_error("Unknown opcode " + std::to_string(opcode));
+        }
+        if (v[x] == v[y]) {
+            pc += 2;
+        }
+        break;
+    case 0x6000:
+        v[x] = nn;
+        break;
     case 0x7000:
         v[x] += nn;
+        break;
+    case 0x9000:
+        if (n != 0) {
+            throw std::runtime_error("Unknown opcode " + std::to_string(opcode));
+        }
+        if (v[x] != v[y]) {
+            pc += 2;
+        }
         break;
     case 0xA000:
         i = nnn;

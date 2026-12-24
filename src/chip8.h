@@ -29,7 +29,7 @@ class Chip8 {
     Display pixels{};
     std::uint16_t i = 0;      // 16-bit index register
     std::uint16_t pc = 0x200; // Program counter
-    std::uint8_t sp = 0;
+    std::uint8_t sp = 0;      // stack pointer
     std::uint8_t delayTimer = 0;
     std::uint8_t soundTimer = 0;
 };
