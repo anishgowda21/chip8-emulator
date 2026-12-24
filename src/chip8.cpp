@@ -126,6 +126,21 @@ void Chip8::step() {
     case 0xA000:
         i = nnn;
         break;
+    case 0xD000: {
+        int startX = v[x] & (COLS - 1);
+        int startY = v[y] & (ROWS - 1);
+        v[0xF] = 0;
+
+        for (int row = 0; row < n && startY + row < ROWS; row++) {
+            std::uint8_t bits = memory.at(i + row);
+            for (int col = 0; col < 8 && startX + col < COLS; col++) {
+                if ((bits & (0x80 >> col)) && setPixel(startX + col, startY + row)) {
+                    v[0xF] = 1;
+                }
+            }
+        }
+        break;
+    }
     default:
         throw std::runtime_error("Unknown opcode " + std::to_string(opcode));
     }

@@ -38,9 +38,6 @@ build/%.o: src/%.cpp
 
 all: $(TARGET)
 
-run: $(TARGET)
-	./$(TARGET)
-
 clean:
 	rm -rf build
 
