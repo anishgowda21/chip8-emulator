@@ -60,7 +60,7 @@ constexpr std::array<std::uint8_t, 80> FONT = {
 }
 } // namespace
 
-Chip8::Chip8() {
+Chip8::Chip8(Mode mode) : mode(mode) {
     std::copy(FONT.begin(), FONT.end(), memory.begin());
 }
 
@@ -126,6 +126,9 @@ void Chip8::step() {
                 throw std::runtime_error("Stack underflow");
             }
             pc = stack[--sp];
+        } else if (mode == Mode::SuperChip && (opcode == 0x00FE || opcode == 0x00FF)) {
+            highres = opcode == 0x00FF;
+            pixels.fill(false);
         } else {
             unknownOpcode(opcode, pc - 2);
         }
@@ -231,13 +234,13 @@ void Chip8::step() {
         v[x] = dist(rng) & nn;
         break;
     case 0xD000: {
-        int startX = v[x] & (COLS - 1);
-        int startY = v[y] & (ROWS - 1);
+        int startX = v[x] & (width() - 1);
+        int startY = v[y] & (height() - 1);
         v[0xF] = 0;
 
-        for (int row = 0; row < n && startY + row < ROWS; row++) {
+        for (int row = 0; row < n && startY + row < height(); row++) {
             std::uint8_t bits = memory.at(i + row);
-            for (int col = 0; col < 8 && startX + col < COLS; col++) {
+            for (int col = 0; col < 8 && startX + col < width(); col++) {
                 if ((bits & (0x80 >> col)) && setPixel(startX + col, startY + row)) {
                     v[0xF] = 1;
                 }
@@ -333,12 +336,12 @@ void Chip8::tickTimers() {
 bool Chip8::setPixel(int x, int y) {
     // cpp % can be negetive so this also this is faster then using %
     // And doing this handle overflow and underflow of x and y
-    x &= COLS - 1;
-    y &= ROWS - 1;
+    x &= width() - 1;
+    y &= height() - 1;
 
     // row maj order so each row is stored completw one after another
-    // so the y * COLS skips that many rows and x moves along the current row.
-    int index = x + y * COLS;
+    // so the y * width() skips that many rows and x moves along the current row.
+    int index = x + y * width();
     pixels[index] = !pixels[index];
     return !pixels[index];
 }
