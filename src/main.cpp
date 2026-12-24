@@ -1,5 +1,6 @@
 #include "chip8.h"
 #include "renderer.h"
+#include "speaker.h"
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_events.h>
 #include <SDL3/SDL_init.h>
@@ -44,7 +45,7 @@ int main(int argc, char *argv[]) {
 
     std::string romPath = argv[1];
 
-    if (!SDL_Init(SDL_INIT_VIDEO)) {
+    if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO)) {
         SDL_Log("SDL_Init failed: %s", SDL_GetError());
         return 1;
     }
@@ -53,6 +54,7 @@ int main(int argc, char *argv[]) {
 
     try {
         Renderer renderer(15);
+        Speaker speaker;
         Chip8 chip8;
         chip8.loadRom(romPath);
         bool running = true;
@@ -74,6 +76,7 @@ int main(int argc, char *argv[]) {
                 chip8.step();
             }
             chip8.tickTimers();
+            speaker.update(chip8.soundActive());
             renderer.render(chip8.display());
             SDL_Delay(16);
         }
