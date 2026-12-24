@@ -16,9 +16,9 @@ class Chip8 {
 
     explicit Chip8(Mode mode);
 
-    int width() { return highres ? MAX_COLS : COLS; }
+    int width() const { return highres ? MAX_COLS : COLS; }
 
-    int height() { return highres ? MAX_ROWS : ROWS; }
+    int height() const { return highres ? MAX_ROWS : ROWS; }
     void loadRom(const std::string &path);
     void step();       // runs one instruction
     void tickTimers(); // call 60 times a second
