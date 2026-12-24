@@ -52,6 +52,12 @@ constexpr std::array<std::uint8_t, 80> FONT = {
     0xF0, 0x80, 0xF0, 0x80, 0xF0, // E
     0xF0, 0x80, 0xF0, 0x80, 0x80  // F
 };
+
+[[noreturn]] void unknownOpcode(std::uint16_t opcode, int address) {
+    char msg[64];
+    std::snprintf(msg, sizeof(msg), "Unknown opcode %04X at %03X", opcode, address);
+    throw std::runtime_error(msg);
+}
 } // namespace
 
 Chip8::Chip8() {
@@ -121,7 +127,7 @@ void Chip8::step() {
             }
             pc = stack[--sp];
         } else {
-            throw std::runtime_error("Unknown opcode " + std::to_string(opcode));
+            unknownOpcode(opcode, pc - 2);
         }
         break;
     case 0x1000:
@@ -146,7 +152,7 @@ void Chip8::step() {
         break;
     case 0x5000:
         if (n != 0) {
-            throw std::runtime_error("Unknown opcode " + std::to_string(opcode));
+            unknownOpcode(opcode, pc - 2);
         }
         if (v[x] == v[y]) {
             pc += 2;
@@ -203,13 +209,13 @@ void Chip8::step() {
             break;
         }
         default:
-            throw std::runtime_error("Unknown opcode " + std::to_string(opcode));
+            unknownOpcode(opcode, pc - 2);
         }
         break;
     }
     case 0x9000:
         if (n != 0) {
-            throw std::runtime_error("Unknown opcode " + std::to_string(opcode));
+            unknownOpcode(opcode, pc - 2);
         }
         if (v[x] != v[y]) {
             pc += 2;
@@ -249,7 +255,7 @@ void Chip8::step() {
                 pc += 2;
             }
         } else {
-            throw std::runtime_error("Unknown opcode " + std::to_string(opcode));
+            unknownOpcode(opcode, pc - 2);
         }
         break;
     }
@@ -304,12 +310,12 @@ void Chip8::step() {
             }
             break;
         default:
-            throw std::runtime_error("Unknown opcode " + std::to_string(opcode));
+            unknownOpcode(opcode, pc - 2);
         }
         break;
     }
     default:
-        throw std::runtime_error("Unknown opcode " + std::to_string(opcode));
+        unknownOpcode(opcode, pc - 2);
     }
 }
 
