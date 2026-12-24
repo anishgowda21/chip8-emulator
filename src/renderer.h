@@ -13,7 +13,7 @@ class Renderer {
     Renderer &operator=(const Renderer &) = delete; // disallow copy assignment operator,
                                                     //  Renderer r1(2);
                                                     // Rendererr2(3); r2 = r1;
-    void render(const Chip8::Display &display);
+    void render(const Chip8 &chip8);
 
   private:
     int scale;

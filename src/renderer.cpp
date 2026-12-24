@@ -14,19 +14,22 @@ Renderer::Renderer(int scale) : scale(scale) {
     }
 }
 
-void Renderer::render(const Chip8::Display &display) {
+void Renderer::render(const Chip8 &chip8) {
+    float cell = static_cast<float>(Chip8::COLS * scale) / chip8.width();
+
     SDL_SetRenderDrawColor(sdlRenderer, 0, 0, 0, 255);
     SDL_RenderClear(sdlRenderer);
     SDL_SetRenderDrawColor(sdlRenderer, 0, 255, 100, 255);
-    for (int i = 0; i < Chip8::COLS * Chip8::ROWS; i++) {
-        if (!display[i]) {
+    for (int i = 0; i < chip8.width() * chip8.height(); i++) {
+        if (!chip8.display()[i]) {
             continue;
         }
-        int x = i % Chip8::COLS;
-        int y = i / Chip8::COLS;
+        int col = i % chip8.width(); // which column
+        int row = i / chip8.width(); // which row
+        float left = col * cell;     // where the square starts on screen
+        float top = row * cell;
 
-        SDL_FRect rect{static_cast<float>(x * scale), static_cast<float>(y * scale),
-                       static_cast<float>(scale), static_cast<float>(scale)};
+        SDL_FRect rect{left, top, cell, cell};
 
         SDL_RenderFillRect(sdlRenderer, &rect);
     }

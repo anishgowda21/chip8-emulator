@@ -60,7 +60,7 @@ int main(int argc, char *argv[]) {
     try {
         Renderer renderer(15);
         Speaker speaker;
-        Chip8 chip8;
+        Chip8 chip8(Mode::SuperChip);
         chip8.loadRom(romPath);
         bool running = true;
         while (running) {
@@ -83,7 +83,7 @@ int main(int argc, char *argv[]) {
             }
             chip8.tickTimers();
             speaker.update(chip8.soundActive());
-            renderer.render(chip8.display());
+            renderer.render(chip8);
 
             // check how long the whole rendring took, If that's less than FRAME_NS, delay only the difference
             Uint64 elapsed = SDL_GetTicksNS() - start;
