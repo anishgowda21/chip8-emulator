@@ -153,6 +153,55 @@ void Chip8::step() {
     case 0x7000:
         v[x] += nn;
         break;
+    case 0x8000: {
+        switch (n) {
+        case 0x0:
+            v[x] = v[y];
+            break;
+        case 0x1:
+            v[x] = v[x] | v[y];
+            break;
+        case 0x2:
+            v[x] = v[x] & v[y];
+            break;
+        case 0x3:
+            v[x] = v[x] ^ v[y];
+            break;
+        case 0x4: {
+            int sum = v[x] + v[y];
+            v[x] = sum & 0xFF;
+            v[0xF] = sum > 0xFF;
+            break;
+        }
+        case 0x5: {
+            int flag = v[x] >= v[y];
+            v[x] = v[x] - v[y];
+            v[0xF] = flag;
+            break;
+        }
+        case 0x6: {
+            int flag = v[x] & 1;
+            v[x] = v[x] >> 1;
+            v[0xF] = flag;
+            break;
+        }
+        case 0x7: {
+            int flag = v[y] >= v[x];
+            v[x] = v[y] - v[x];
+            v[0xF] = flag;
+            break;
+        }
+        case 0xE: {
+            int flag = v[x] >> 7;
+            v[x] = v[x] << 1;
+            v[0xF] = flag;
+            break;
+        }
+        default:
+            throw std::runtime_error("Unknown opcode " + std::to_string(opcode));
+        }
+        break;
+    }
     case 0x9000:
         if (n != 0) {
             throw std::runtime_error("Unknown opcode " + std::to_string(opcode));
