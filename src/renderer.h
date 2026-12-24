@@ -13,8 +13,6 @@ class Renderer {
     Renderer &operator=(const Renderer &) = delete; // disallow copy assignment operator,
                                                     //  Renderer r1(2);
                                                     // Rendererr2(3); r2 = r1;
-
-    bool isReady() const; // const means wont modify obj state
     void render(const Chip8::Display &display);
 
   private:
