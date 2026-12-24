@@ -25,7 +25,7 @@ int main(int argc, char *argv[]) {
     int status = 0;
 
     try {
-        Renderer renderer(10);
+        Renderer renderer(15);
         Chip8 chip8;
         chip8.loadRom(romPath);
         bool running = true;
