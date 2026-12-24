@@ -3,7 +3,12 @@
 #include <cstdint>
 #include <fstream>
 #include <ios>
+#include <random>
 #include <stdexcept>
+
+std::mt19937 rng{
+    std::random_device{}()};
+std::uniform_int_distribution<int> dist{0, 255};
 
 namespace {
 /*
@@ -213,6 +218,50 @@ void Chip8::step() {
     case 0xA000:
         i = nnn;
         break;
+    case 0xB000:
+        pc = nnn + v[0];
+        break;
+    case 0xC000:
+        v[x] = dist(rng) & nn;
+        break;
+    case 0xF000: {
+        switch (nn) {
+        case 0x07:
+            v[x] = delayTimer;
+            break;
+        case 0x15:
+            delayTimer = v[x];
+            break;
+        case 0x18:
+            soundTimer = v[x];
+            break;
+        case 0x1E:
+            i += v[x];
+            break;
+        case 0x29:
+            // VX will have what to draw ans we just get its address
+            i = (v[x] & 0x0F) * 5;
+            break;
+        case 0x33:
+            memory.at(i) = v[x] / 100;
+            memory.at(i + 1) = (v[x] / 10) % 10;
+            memory.at(i + 2) = v[x] % 10;
+            break;
+        case 0x55:
+            for (int k = 0; k <= x; k++) {
+                memory.at(i + k) = v[k];
+            }
+            break;
+        case 0x65:
+            for (int k = 0; k <= x; k++) {
+                v[k] = memory.at(i + k);
+            }
+            break;
+        default:
+            throw std::runtime_error("Unknown opcode " + std::to_string(opcode));
+        }
+        break;
+    }
     case 0xD000: {
         int startX = v[x] & (COLS - 1);
         int startY = v[y] & (ROWS - 1);
