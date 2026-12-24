@@ -15,9 +15,9 @@ Renderer::Renderer(int scale) : scale(scale) {
 }
 
 void Renderer::render(const Chip8::Display &display) {
-    SDL_SetRenderDrawColor(sdlRenderer, 255, 255, 255, 255);
-    SDL_RenderClear(sdlRenderer);
     SDL_SetRenderDrawColor(sdlRenderer, 0, 0, 0, 255);
+    SDL_RenderClear(sdlRenderer);
+    SDL_SetRenderDrawColor(sdlRenderer, 0, 255, 100, 255);
     for (int i = 0; i < Chip8::COLS * Chip8::ROWS; i++) {
         if (!display[i]) {
             continue;
