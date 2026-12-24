@@ -6,6 +6,8 @@
 #include <SDL3/SDL_init.h>
 #include <SDL3/SDL_log.h>
 #include <SDL3/SDL_main.h>
+#include <SDL3/SDL_stdinc.h>
+#include <SDL3/SDL_timer.h>
 #include <exception>
 #include <iostream>
 
@@ -37,6 +39,9 @@ constexpr SDL_Scancode KEYMAP[16] = {
     SDL_SCANCODE_V,
 };
 
+// Nano seconds per frame, so when we need 60FPS that means each frame gets 1'000'000'000 / 60 NS.
+constexpr Uint64 FRAME_NS = 1'000'000'000 / 60;
+
 int main(int argc, char *argv[]) {
     if (argc != 2) {
         std::cerr << "Usage: ./chip8 <Rom path>" << std::endl;
@@ -59,6 +64,7 @@ int main(int argc, char *argv[]) {
         chip8.loadRom(romPath);
         bool running = true;
         while (running) {
+            Uint64 start = SDL_GetTicksNS();
             SDL_Event event;
             while (SDL_PollEvent(&event)) {
                 if (event.type == SDL_EVENT_QUIT) {
@@ -78,7 +84,12 @@ int main(int argc, char *argv[]) {
             chip8.tickTimers();
             speaker.update(chip8.soundActive());
             renderer.render(chip8.display());
-            SDL_Delay(16);
+
+            // check how long the whole rendring took, If that's less than FRAME_NS, delay only the difference
+            Uint64 elapsed = SDL_GetTicksNS() - start;
+            if (elapsed < FRAME_NS) {
+                SDL_DelayNS(FRAME_NS - elapsed);
+            }
         }
     } catch (const std::exception &e) {
         SDL_Log("%s", e.what());
