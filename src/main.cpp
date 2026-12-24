@@ -7,6 +7,8 @@
 #include <exception>
 #include <iostream>
 
+constexpr int INSTRUCTIONS_PER_FRAME = 10;
+
 int main(int argc, char *argv[]) {
     if (argc != 2) {
         std::cerr << "Usage: ./chip8 <Rom path>" << std::endl;
@@ -33,6 +35,9 @@ int main(int argc, char *argv[]) {
                 if (event.type == SDL_EVENT_QUIT) {
                     running = false;
                 }
+            }
+            for (int n = 0; n < INSTRUCTIONS_PER_FRAME; n++) {
+                chip8.step();
             }
             renderer.render(chip8.display());
             SDL_Delay(16);

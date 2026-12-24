@@ -1,5 +1,6 @@
 #include "chip8.h"
 #include <algorithm>
+#include <cstdint>
 #include <fstream>
 #include <ios>
 #include <stdexcept>
@@ -72,6 +73,61 @@ void Chip8::loadRom(const std::string &path) {
     */
     if (!file.read(reinterpret_cast<char *>(memory.data() + 0x200), size)) {
         throw std::runtime_error("Failed to read ROM: " + path);
+    }
+}
+
+void Chip8::step() {
+    if (pc + 1u >= memory.size()) {
+        throw std::runtime_error("PC out of range");
+    }
+
+    /*
+    Each instruction is 2 bytes for example 00E0,1NNN....
+    but our array only holds info of 1 byte per index
+    eg: memory[0x200] = 0x00, memory[0x201] = 0xE0 (00E0)
+    thats why the leftshifting of current pc and or with next one
+    */
+    std::uint16_t opcode = (memory[pc] << 8) | memory[pc + 1];
+    pc += 2;
+
+    /*
+    Label the four hex digits of the opcode, using D125 as an example:
+    opcode      D  1  2  5
+                │  │  │  └─ N
+                │  │  └──── Y
+                │  └─────── X
+                └────────── instruction type
+    The bits are the same; the instruction decides how to group them. either as X,Y,N or KK or NNN
+    */
+
+    int x = (opcode & 0x0F00) >> 8;
+    int y = (opcode & 0x00F0) >> 4;
+    int n = opcode & 0x000F;
+    int nn = opcode & 0x00FF;
+    int nnn = opcode & 0x0FFF;
+
+    switch (opcode & 0xF000) {
+    case 0x1000:
+        pc = nnn;
+        break;
+    case 0x6000:
+        v[x] = nn;
+        break;
+    case 0x0000:
+        if (opcode == 0x00E0) {
+            pixels.fill(false);
+        } else {
+            throw std::runtime_error("Unknown opcode " + std::to_string(opcode));
+        }
+        break;
+    case 0x7000:
+        v[x] += nn;
+        break;
+    case 0xA000:
+        i = nnn;
+        break;
+    default:
+        throw std::runtime_error("Unknown opcode " + std::to_string(opcode));
     }
 }
 
