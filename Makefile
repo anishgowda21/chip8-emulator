@@ -24,7 +24,8 @@ LDLIBS += -lpthread -lm
 
 SRC := $(wildcard src/*.cpp)
 OBJ := $(SRC:src/%.cpp=build/%.o)
-TARGET := build/app 
+BUILD := build
+TARGET := build/chip8
 
 $(TARGET): $(OBJ)
 	$(CXX) $^ $(LDLIBS) -o $@
