@@ -34,6 +34,7 @@ class Chip8 {
     bool highres;
     std::array<std::uint8_t, 4096> memory{}; // 4KB Memory
     std::array<std::uint8_t, 16> v{};        // general-purpose variable registers
+    std::array<std::uint8_t, 16> flags{};
     std::array<std::uint16_t, 16> stack{};
     std::array<bool, 16> keys{};
     Display pixels{};

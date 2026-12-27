@@ -388,6 +388,18 @@ void Chip8::step() {
                 v[k] = memory.at(i + k);
             }
             break;
+        case 0x75:
+            if (mode != Mode::SuperChip) {
+                unknownOpcode(opcode, pc - 2);
+            }
+            std::copy(v.begin(), v.begin() + x + 1, flags.begin());
+            break;
+        case 0x85:
+            if (mode != Mode::SuperChip) {
+                unknownOpcode(opcode, pc - 2);
+            }
+            std::copy(flags.begin(), flags.begin() + x + 1, v.begin());
+            break;
         default:
             unknownOpcode(opcode, pc - 2);
         }
