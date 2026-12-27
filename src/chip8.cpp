@@ -145,18 +145,22 @@ void Chip8::step() {
                 throw std::runtime_error("Stack underflow");
             }
             pc = stack[--sp];
-        } else if (mode == Mode::SuperChip && (opcode == 0x00FE || opcode == 0x00FF)) {
-            highres = opcode == 0x00FF;
-            pixels.fill(false);
-        } else if (mode == Mode::SuperChip && (opcode & 0xFFF0) == 0x00C0) {
-            scrollDown(opcode & 0x000F);
-        } else if (mode == Mode::SuperChip && opcode == 0x00FB) {
-            scrollRight();
-        } else if (mode == Mode::SuperChip && opcode == 0x00FC) {
-            scrollLeft();
-        } else if (mode == Mode::SuperChip && opcode == 0x00FD) {
-            exited = true;
-            pc -= 2; // stay here if step() is called again
+        } else if (mode == Mode::SuperChip) {
+            if ((opcode & 0xFFF0) == 0x00C0) {
+                scrollDown(n);
+            } else if (opcode == 0x00FB) {
+                scrollRight();
+            } else if (opcode == 0x00FC) {
+                scrollLeft();
+            } else if (opcode == 0x00FD) {
+                exited = true;
+                pc -= 2; // stay here if step() is called again
+            } else if (opcode == 0x00FE || opcode == 0x00FF) {
+                highres = opcode == 0x00FF;
+                pixels.fill(false);
+            } else {
+                unknownOpcode(opcode, pc - 2);
+            }
         } else {
             unknownOpcode(opcode, pc - 2);
         }
@@ -333,15 +337,6 @@ void Chip8::step() {
         case 0x07:
             v[x] = delayTimer;
             break;
-        case 0x15:
-            delayTimer = v[x];
-            break;
-        case 0x18:
-            soundTimer = v[x];
-            break;
-        case 0x1E:
-            i += v[x];
-            break;
         case 0x0A: {
             if (waitingKey < 0) {
                 for (int k = 0; k < 16; k++) {
@@ -359,6 +354,15 @@ void Chip8::step() {
             }
             break;
         }
+        case 0x15:
+            delayTimer = v[x];
+            break;
+        case 0x18:
+            soundTimer = v[x];
+            break;
+        case 0x1E:
+            i += v[x];
+            break;
         case 0x29:
             // VX will have what to draw ans we just get its address
             i = (v[x] & 0x0F) * 5;
