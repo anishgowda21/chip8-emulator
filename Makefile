@@ -5,7 +5,6 @@ CXXFLAGS := -std=c++17 -Wall -Wextra -I$(SDL_DIR)/include -MMD -MP
 LDLIBS := $(SDL_DIR)/build/libSDL3.a
 LDLIBS += -Wl,-framework,Cocoa
 LDLIBS += -Wl,-framework,CoreVideo
-LDLIBS += -Wl,-framework,CoreMedia
 LDLIBS += -Wl,-framework,IOKit
 LDLIBS += -Wl,-framework,CoreAudio
 LDLIBS += -Wl,-framework,AudioToolbox
@@ -45,5 +44,8 @@ clean:
 rebuild:
 	$(MAKE) clean
 	$(MAKE) all
+
+run: $(TARGET)
+	./$(TARGET) "$(ROM)"
 
 -include $(OBJ:.o=.d)
