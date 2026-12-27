@@ -22,6 +22,7 @@ class Chip8 {
     void setKey(int key, bool down);
     const Display &display() const { return pixels; }
     bool soundActive() const { return soundTimer > 0; }
+    bool hasExited() const { return exited; }
 
   private:
     bool setPixel(int x, int y);
@@ -32,7 +33,7 @@ class Chip8 {
     Mode mode;
     bool highres;
     std::array<std::uint8_t, 4096> memory{}; // 4KB Memory
-    std::array<std::uint8_t, 16> v{}; // general-purpose variable registers
+    std::array<std::uint8_t, 16> v{};        // general-purpose variable registers
     std::array<std::uint16_t, 16> stack{};
     std::array<bool, 16> keys{};
     Display pixels{};
@@ -42,4 +43,5 @@ class Chip8 {
     std::uint8_t delayTimer = 0;
     std::uint8_t soundTimer = 0;
     int waitingKey = -1;
+    bool exited = false;
 };

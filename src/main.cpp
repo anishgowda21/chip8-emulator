@@ -13,22 +13,30 @@
 
 constexpr int INSTRUCTIONS_PER_FRAME = 10;
 /*
-CHIP-8        Keyboard
-1 2 3 C       1 2 3 4
-4 5 6 D       Q W E R
-7 8 9 E       A S D F
-A 0 B F       Z X C V
-position in the array = CHIP-8 key
+CHIP-8 keypad layout:
+
+CHIP-8: 1 2 3 C
+        4 5 6 D
+        7 8 9 E
+        A 0 B F
+
+Keyboard:
+        1 2 3 4
+        Q W E R
+        A S D F
+        Z X C V
+
+The key map used in this program is:
+CHIP-8  0 1 2 3 4 5 6 7 8 9 A B C D E F
+Key     X 1 2 3 Q W E A S D Z C 4 R F V
 */
 constexpr SDL_Scancode KEYMAP[16] = {
-    SDL_SCANCODE_X, SDL_SCANCODE_1, SDL_SCANCODE_2, SDL_SCANCODE_3,
-    SDL_SCANCODE_Q, SDL_SCANCODE_W, SDL_SCANCODE_E, SDL_SCANCODE_A,
-    SDL_SCANCODE_S, SDL_SCANCODE_D, SDL_SCANCODE_Z, SDL_SCANCODE_C,
+    SDL_SCANCODE_X, SDL_SCANCODE_1, SDL_SCANCODE_2, SDL_SCANCODE_3, SDL_SCANCODE_Q, SDL_SCANCODE_W,
+    SDL_SCANCODE_E, SDL_SCANCODE_A, SDL_SCANCODE_S, SDL_SCANCODE_D, SDL_SCANCODE_Z, SDL_SCANCODE_C,
     SDL_SCANCODE_4, SDL_SCANCODE_R, SDL_SCANCODE_F, SDL_SCANCODE_V,
 };
 
-// Nano seconds per frame, so when we need 60FPS that means each frame gets
-// 1'000'000'000 / 60 NS.
+// Nanoseconds per frame: 60 FPS means 1,000,000,000 / 60 NS per frame.
 constexpr Uint64 FRAME_NS = 1'000'000'000 / 60;
 
 int main(int argc, char *argv[]) {
@@ -59,8 +67,7 @@ int main(int argc, char *argv[]) {
                 if (event.type == SDL_EVENT_QUIT) {
                     running = false;
                 }
-                if (event.type == SDL_EVENT_KEY_DOWN ||
-                    event.type == SDL_EVENT_KEY_UP) {
+                if (event.type == SDL_EVENT_KEY_DOWN || event.type == SDL_EVENT_KEY_UP) {
                     for (int k = 0; k < 16; k++) {
                         if (event.key.scancode == KEYMAP[k]) {
                             chip8.setKey(k, event.type == SDL_EVENT_KEY_DOWN);
@@ -68,8 +75,12 @@ int main(int argc, char *argv[]) {
                     }
                 }
             }
-            for (int n = 0; n < INSTRUCTIONS_PER_FRAME; n++) {
+            for (int n = 0; n < INSTRUCTIONS_PER_FRAME && !chip8.hasExited(); n++) {
                 chip8.step();
+            }
+
+            if (chip8.hasExited()) {
+                running = false;
             }
             chip8.tickTimers();
             speaker.update(chip8.soundActive());

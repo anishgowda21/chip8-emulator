@@ -71,16 +71,14 @@ constexpr std::array<std::uint8_t, 100> BIG_FONT = {
 
 [[noreturn]] void unknownOpcode(std::uint16_t opcode, int address) {
     char msg[64];
-    std::snprintf(msg, sizeof(msg), "Unknown opcode %04X at %03X", opcode,
-                  address);
+    std::snprintf(msg, sizeof(msg), "Unknown opcode %04X at %03X", opcode, address);
     throw std::runtime_error(msg);
 }
 } // namespace
 
 Chip8::Chip8(Mode mode) : mode(mode) {
     std::copy(FONT.begin(), FONT.end(), memory.begin());
-    std::copy(BIG_FONT.begin(), BIG_FONT.end(),
-              memory.begin() + BIG_FONT_START);
+    std::copy(BIG_FONT.begin(), BIG_FONT.end(), memory.begin() + BIG_FONT_START);
 }
 
 void Chip8::loadRom(const std::string &path) {
@@ -147,8 +145,7 @@ void Chip8::step() {
                 throw std::runtime_error("Stack underflow");
             }
             pc = stack[--sp];
-        } else if (mode == Mode::SuperChip &&
-                   (opcode == 0x00FE || opcode == 0x00FF)) {
+        } else if (mode == Mode::SuperChip && (opcode == 0x00FE || opcode == 0x00FF)) {
             highres = opcode == 0x00FF;
             pixels.fill(false);
         } else if (mode == Mode::SuperChip && (opcode & 0xFFF0) == 0x00C0) {
@@ -157,6 +154,9 @@ void Chip8::step() {
             scrollRight();
         } else if (mode == Mode::SuperChip && opcode == 0x00FC) {
             scrollLeft();
+        } else if (mode == Mode::SuperChip && opcode == 0x00FD) {
+            exited = true;
+            pc -= 2; // stay here if step() is called again
         } else {
             unknownOpcode(opcode, pc - 2);
         }
@@ -301,15 +301,13 @@ void Chip8::step() {
             second         0x00CD
             combined       0xABCD
             */
-            std::uint16_t bits =
-                big ? (memory.at(i + 2 * row) << 8) | memory.at(i + 2 * row + 1)
-                    : memory.at(i + row) << 8;
+            std::uint16_t bits = big ? (memory.at(i + 2 * row) << 8) | memory.at(i + 2 * row + 1)
+                                     : memory.at(i + row) << 8;
 
             for (int col = 0; col < cols && startX + col < width(); col++) {
                 // This is just moving a bit from left to right checking if that
                 // col position need to be filled
-                if ((bits & (0x8000 >> col)) &&
-                    setPixel(startX + col, startY + row)) {
+                if ((bits & (0x8000 >> col)) && setPixel(startX + col, startY + row)) {
                     v[0xF] = 1;
                 }
             }
