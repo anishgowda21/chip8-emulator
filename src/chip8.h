@@ -1,10 +1,7 @@
 #pragma once
 #include <array>
 
-enum class Mode {
-    Chip8,
-    SuperChip
-};
+enum class Mode { Chip8, SuperChip };
 
 class Chip8 {
   public:
@@ -23,20 +20,19 @@ class Chip8 {
     void step();       // runs one instruction
     void tickTimers(); // call 60 times a second
     void setKey(int key, bool down);
-    const Display &display() const {
-        return pixels;
-    }
-    bool soundActive() const {
-        return soundTimer > 0;
-    }
+    const Display &display() const { return pixels; }
+    bool soundActive() const { return soundTimer > 0; }
 
   private:
     bool setPixel(int x, int y);
+    void scrollDown(int lines);
+    void scrollRight();
+    void scrollLeft();
 
     Mode mode;
     bool highres;
     std::array<std::uint8_t, 4096> memory{}; // 4KB Memory
-    std::array<std::uint8_t, 16> v{};        // general-purpose variable registers
+    std::array<std::uint8_t, 16> v{}; // general-purpose variable registers
     std::array<std::uint16_t, 16> stack{};
     std::array<bool, 16> keys{};
     Display pixels{};

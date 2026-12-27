@@ -21,25 +21,14 @@ A 0 B F       Z X C V
 position in the array = CHIP-8 key
 */
 constexpr SDL_Scancode KEYMAP[16] = {
-    SDL_SCANCODE_X,
-    SDL_SCANCODE_1,
-    SDL_SCANCODE_2,
-    SDL_SCANCODE_3,
-    SDL_SCANCODE_Q,
-    SDL_SCANCODE_W,
-    SDL_SCANCODE_E,
-    SDL_SCANCODE_A,
-    SDL_SCANCODE_S,
-    SDL_SCANCODE_D,
-    SDL_SCANCODE_Z,
-    SDL_SCANCODE_C,
-    SDL_SCANCODE_4,
-    SDL_SCANCODE_R,
-    SDL_SCANCODE_F,
-    SDL_SCANCODE_V,
+    SDL_SCANCODE_X, SDL_SCANCODE_1, SDL_SCANCODE_2, SDL_SCANCODE_3,
+    SDL_SCANCODE_Q, SDL_SCANCODE_W, SDL_SCANCODE_E, SDL_SCANCODE_A,
+    SDL_SCANCODE_S, SDL_SCANCODE_D, SDL_SCANCODE_Z, SDL_SCANCODE_C,
+    SDL_SCANCODE_4, SDL_SCANCODE_R, SDL_SCANCODE_F, SDL_SCANCODE_V,
 };
 
-// Nano seconds per frame, so when we need 60FPS that means each frame gets 1'000'000'000 / 60 NS.
+// Nano seconds per frame, so when we need 60FPS that means each frame gets
+// 1'000'000'000 / 60 NS.
 constexpr Uint64 FRAME_NS = 1'000'000'000 / 60;
 
 int main(int argc, char *argv[]) {
@@ -70,7 +59,8 @@ int main(int argc, char *argv[]) {
                 if (event.type == SDL_EVENT_QUIT) {
                     running = false;
                 }
-                if (event.type == SDL_EVENT_KEY_DOWN || event.type == SDL_EVENT_KEY_UP) {
+                if (event.type == SDL_EVENT_KEY_DOWN ||
+                    event.type == SDL_EVENT_KEY_UP) {
                     for (int k = 0; k < 16; k++) {
                         if (event.key.scancode == KEYMAP[k]) {
                             chip8.setKey(k, event.type == SDL_EVENT_KEY_DOWN);
@@ -85,7 +75,8 @@ int main(int argc, char *argv[]) {
             speaker.update(chip8.soundActive());
             renderer.render(chip8);
 
-            // check how long the whole rendring took, If that's less than FRAME_NS, delay only the difference
+            // check how long the whole rendring took, If that's less than
+            // FRAME_NS, delay only the difference
             Uint64 elapsed = SDL_GetTicksNS() - start;
             if (elapsed < FRAME_NS) {
                 SDL_DelayNS(FRAME_NS - elapsed);

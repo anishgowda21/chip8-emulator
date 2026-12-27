@@ -151,6 +151,12 @@ void Chip8::step() {
                    (opcode == 0x00FE || opcode == 0x00FF)) {
             highres = opcode == 0x00FF;
             pixels.fill(false);
+        } else if (mode == Mode::SuperChip && (opcode & 0xFFF0) == 0x00C0) {
+            scrollDown(opcode & 0x000F);
+        } else if (mode == Mode::SuperChip && opcode == 0x00FB) {
+            scrollRight();
+        } else if (mode == Mode::SuperChip && opcode == 0x00FC) {
+            scrollLeft();
         } else {
             unknownOpcode(opcode, pc - 2);
         }
@@ -391,6 +397,47 @@ void Chip8::step() {
     }
     default:
         unknownOpcode(opcode, pc - 2);
+    }
+}
+
+void Chip8::scrollDown(int lines) {
+    int w = width();
+    for (int y = height() - 1; y >= 0; y--) {
+        for (int x = 0; x < w; x++) {
+            // from whole down to top left to right take each pixel
+
+            //  ( y >= lines) if we have not moved down certain lines that means
+            //  the whole row will be off
+
+            // pixels[x + (y - lines) * w] if we scroll down suffient lines then
+            // move whatever that much line top to bottom as same
+
+            pixels[x + y * w] = y >= lines && pixels[x + (y - lines) * w];
+        }
+    }
+}
+
+void Chip8::scrollRight() {
+    int w = width();
+
+    for (int y = 0; y < height(); y++) {
+        for (int x = w - 1; x >= 0; x--) {
+            // Super chip basically says it left right scroll is alwayas 4
+            // pixels
+            pixels[x + y * w] = x >= 4 && pixels[x - 4 + y * w];
+        }
+    }
+}
+
+void Chip8::scrollLeft() {
+    int w = width();
+
+    for (int y = 0; y < height(); y++) {
+        for (int x = 0; x < w; x++) {
+            // Super chip basically says it left right scroll is alwayas 4
+            // pixels
+            pixels[x + y * w] = x + 4 < w && pixels[x + 4 + y * w];
+        }
     }
 }
 
