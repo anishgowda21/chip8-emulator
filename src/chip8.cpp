@@ -6,8 +6,7 @@
 #include <random>
 #include <stdexcept>
 
-std::mt19937 rng{
-    std::random_device{}()};
+std::mt19937 rng{std::random_device{}()};
 std::uniform_int_distribution<int> dist{0, 255};
 
 namespace {
@@ -15,7 +14,7 @@ namespace {
     sprites where each byte is one row of 8 pixels.
     so 1 bit is a pixel drawn and a 0 bit is left blank
     Only the left 4 bits are used, which is why every byte ends in 0.
-
+    each character is 5 bytes so 8×5 bits are stored
     so
     1 array element = 1 byte = one row of 8 pixels
     5 elements = one sprite, such as the digit 0
@@ -52,16 +51,36 @@ constexpr std::array<std::uint8_t, 80> FONT = {
     0xF0, 0x80, 0xF0, 0x80, 0xF0, // E
     0xF0, 0x80, 0xF0, 0x80, 0x80  // F
 };
+constexpr int BIG_FONT_START = FONT.size();
+
+// 0–9 (10) chars and each of size 8×10 (we use both high and low end here)
+// Insted of 5 rows per 0-F we will take 10 rows for 0-9
+// Each digit is 10 bytes and uses the full 8×10
+constexpr std::array<std::uint8_t, 100> BIG_FONT = {
+    0xFF, 0xFF, 0xC3, 0xC3, 0xC3, 0xC3, 0xC3, 0xC3, 0xFF, 0xFF, // 0
+    0x18, 0x78, 0x78, 0x18, 0x18, 0x18, 0x18, 0x18, 0xFF, 0xFF, // 1
+    0xFF, 0xFF, 0x03, 0x03, 0xFF, 0xFF, 0xC0, 0xC0, 0xFF, 0xFF, // 2
+    0xFF, 0xFF, 0x03, 0x03, 0xFF, 0xFF, 0x03, 0x03, 0xFF, 0xFF, // 3
+    0xC3, 0xC3, 0xC3, 0xC3, 0xFF, 0xFF, 0x03, 0x03, 0x03, 0x03, // 4
+    0xFF, 0xFF, 0xC0, 0xC0, 0xFF, 0xFF, 0x03, 0x03, 0xFF, 0xFF, // 5
+    0xFF, 0xFF, 0xC0, 0xC0, 0xFF, 0xFF, 0xC3, 0xC3, 0xFF, 0xFF, // 6
+    0xFF, 0xFF, 0x03, 0x03, 0x06, 0x0C, 0x18, 0x18, 0x18, 0x18, // 7
+    0xFF, 0xFF, 0xC3, 0xC3, 0xFF, 0xFF, 0xC3, 0xC3, 0xFF, 0xFF, // 8
+    0xFF, 0xFF, 0xC3, 0xC3, 0xFF, 0xFF, 0x03, 0x03, 0xFF, 0xFF, // 9
+};
 
 [[noreturn]] void unknownOpcode(std::uint16_t opcode, int address) {
     char msg[64];
-    std::snprintf(msg, sizeof(msg), "Unknown opcode %04X at %03X", opcode, address);
+    std::snprintf(msg, sizeof(msg), "Unknown opcode %04X at %03X", opcode,
+                  address);
     throw std::runtime_error(msg);
 }
 } // namespace
 
 Chip8::Chip8(Mode mode) : mode(mode) {
     std::copy(FONT.begin(), FONT.end(), memory.begin());
+    std::copy(BIG_FONT.begin(), BIG_FONT.end(),
+              memory.begin() + BIG_FONT_START);
 }
 
 void Chip8::loadRom(const std::string &path) {
@@ -80,7 +99,8 @@ void Chip8::loadRom(const std::string &path) {
 
     /*
     File streams were designed around text, so std::ifstream works in char.
-    In C++, char is also allowed to access the bytes of any object, so this cast is safe.
+    In C++, char is also allowed to access the bytes of any object, so this cast
+    is safe.
     */
     if (!file.read(reinterpret_cast<char *>(memory.data() + 0x200), size)) {
         throw std::runtime_error("Failed to read ROM: " + path);
@@ -108,7 +128,8 @@ void Chip8::step() {
                 │  │  └──── Y
                 │  └─────── X
                 └────────── instruction type
-    The bits are the same; the instruction decides how to group them. either as X,Y,N or KK or NNN
+    The bits are the same; the instruction decides how to group them. either as
+    X,Y,N or KK or NNN
     */
 
     int x = (opcode & 0x0F00) >> 8;
@@ -126,7 +147,8 @@ void Chip8::step() {
                 throw std::runtime_error("Stack underflow");
             }
             pc = stack[--sp];
-        } else if (mode == Mode::SuperChip && (opcode == 0x00FE || opcode == 0x00FF)) {
+        } else if (mode == Mode::SuperChip &&
+                   (opcode == 0x00FE || opcode == 0x00FF)) {
             highres = opcode == 0x00FF;
             pixels.fill(false);
         } else {
@@ -234,14 +256,54 @@ void Chip8::step() {
         v[x] = dist(rng) & nn;
         break;
     case 0xD000: {
+        /*
+        So in normal chip8 drawing instruction will carry x,y and n where n is
+        the height of the sprite being drawn in pixels and width will be always
+        8 pixels, but superchip will include the above with one more special
+        instruction where if n is 0 draw a 16x16 sprite at given x y
+        */
+        bool big = mode == Mode::SuperChip && n == 0;
+        int rows = big ? 16 : n;
+        int cols = big ? 16 : 8;
+
         int startX = v[x] & (width() - 1);
         int startY = v[y] & (height() - 1);
+        /*
+        collision flag:
+        Basically it turns on if any lit pixel gets off, games use it to detect
+        hits, such as a bullet touching an enemy.
+        */
         v[0xF] = 0;
 
-        for (int row = 0; row < n && startY + row < height(); row++) {
-            std::uint8_t bits = memory.at(i + row);
-            for (int col = 0; col < 8 && startX + col < width(); col++) {
-                if ((bits & (0x80 >> col)) && setPixel(startX + col, startY + row)) {
+        for (int row = 0; row < rows && startY + row < height(); row++) {
+            /*
+            Big sprites have 2 bytes per row, hence 2 * row: row 0 uses bytes 0
+            and 1, row 1 uses bytes 2 and 3, and so on
+
+            we use left shift here cause we are string things in a 16 bit int
+            now so we have 2 8 bit space at hands so inital byte will land in
+            far right so we shift it to left and then and with another byte to
+            make a 16 bit no
+
+            but for normal mode just take one ans shift it to left
+
+            bits = [ slots for pixels 0-7 ] [ slots for pixels 8-15 ]
+            byte 0xF0, no shift:   00000000 11110000
+            byte 0xF0, << 8:       11110000 00000000
+
+            first << 8     0xAB00
+            second         0x00CD
+            combined       0xABCD
+            */
+            std::uint16_t bits =
+                big ? (memory.at(i + 2 * row) << 8) | memory.at(i + 2 * row + 1)
+                    : memory.at(i + row) << 8;
+
+            for (int col = 0; col < cols && startX + col < width(); col++) {
+                // This is just moving a bit from left to right checking if that
+                // col position need to be filled
+                if ((bits & (0x8000 >> col)) &&
+                    setPixel(startX + col, startY + row)) {
                     v[0xF] = 1;
                 }
             }
@@ -297,6 +359,16 @@ void Chip8::step() {
             // VX will have what to draw ans we just get its address
             i = (v[x] & 0x0F) * 5;
             break;
+        case 0x30: {
+            // Point I at the big font sprite for the digit in VX.
+            if (mode != Mode::SuperChip)
+                unknownOpcode(opcode, pc - 2);
+            int digit = v[x] & 0xF;
+            if (digit <= 9) {
+                i = BIG_FONT_START + digit * 10;
+            }
+            break;
+        }
         case 0x33:
             memory.at(i) = v[x] / 100;
             memory.at(i + 1) = (v[x] / 10) % 10;
@@ -334,13 +406,9 @@ void Chip8::tickTimers() {
 }
 
 bool Chip8::setPixel(int x, int y) {
-    // cpp % can be negetive so this also this is faster then using %
-    // And doing this handle overflow and underflow of x and y
-    x &= width() - 1;
-    y &= height() - 1;
-
     // row maj order so each row is stored completw one after another
-    // so the y * width() skips that many rows and x moves along the current row.
+    // so the y * width() skips that many rows and x moves along the current
+    // row.
     int index = x + y * width();
     pixels[index] = !pixels[index];
     return !pixels[index];

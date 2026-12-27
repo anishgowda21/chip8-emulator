@@ -8,9 +8,11 @@
 #include <string>
 
 Renderer::Renderer(int scale) : scale(scale) {
-    if (!SDL_CreateWindowAndRenderer("CHIP-8", Chip8::COLS * scale, Chip8::ROWS * scale, 0,
-                                     &window, &sdlRenderer)) {
-        throw std::runtime_error(std::string("Window failed: ") + SDL_GetError());
+    if (!SDL_CreateWindowAndRenderer("CHIP-8", Chip8::COLS * scale,
+                                     Chip8::ROWS * scale, 0, &window,
+                                     &sdlRenderer)) {
+        throw std::runtime_error(std::string("Window failed: ") +
+                                 SDL_GetError());
     }
 }
 
@@ -24,9 +26,11 @@ void Renderer::render(const Chip8 &chip8) {
         if (!chip8.display()[i]) {
             continue;
         }
-        int col = i % chip8.width(); // which column
-        int row = i / chip8.width(); // which row
-        float left = col * cell;     // where the square starts on screen
+        // reverse of  index = row * width + col;
+        int col = i % chip8.width(); // which column (position within the row)
+        int row =
+            i / chip8.width();   // which row (number of full rows before it)
+        float left = col * cell; // where the square starts on screen
         float top = row * cell;
 
         SDL_FRect rect{left, top, cell, cell};
