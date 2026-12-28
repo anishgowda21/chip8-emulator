@@ -260,7 +260,7 @@ void Chip8::step() {
         i = nnn;
         break;
     case 0xB000:
-        pc = nnn + v[0];
+        pc = nnn + (mode == Mode::SuperChip ? v[x] : v[0]);
         break;
     case 0xC000:
         v[x] = dist(rng) & nn;
