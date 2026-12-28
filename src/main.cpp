@@ -40,13 +40,13 @@ constexpr SDL_Scancode KEYMAP[16] = {
 constexpr Uint64 FRAME_NS = 1'000'000'000 / 60;
 
 int main(int argc, char *argv[]) {
-    if (argc != 2) {
-        std::cerr << "Usage: ./chip8 <Rom path>" << std::endl;
+    if (argc < 2 || argc > 3 || (argc == 3 && std::string(argv[2]) != "--schip")) {
+        std::cerr << "Usage: ./chip8 <rom> [--schip]" << std::endl;
         return 1;
     }
 
     std::string romPath = argv[1];
-
+    Mode mode = argc == 3 ? Mode::SuperChip : Mode::Chip8;
     if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO)) {
         SDL_Log("SDL_Init failed: %s", SDL_GetError());
         return 1;
@@ -57,7 +57,7 @@ int main(int argc, char *argv[]) {
     try {
         Renderer renderer(15);
         Speaker speaker;
-        Chip8 chip8(Mode::SuperChip);
+        Chip8 chip8(mode);
         chip8.loadRom(romPath);
         bool running = true;
         while (running) {
