@@ -64,7 +64,8 @@ int main(int argc, char *argv[]) {
             Uint64 start = SDL_GetTicksNS();
             SDL_Event event;
             while (SDL_PollEvent(&event)) {
-                if (event.type == SDL_EVENT_QUIT) {
+                if (event.type == SDL_EVENT_QUIT || (event.type == SDL_EVENT_KEY_DOWN &&
+                                                     event.key.scancode == SDL_SCANCODE_ESCAPE)) {
                     running = false;
                 }
                 if (event.type == SDL_EVENT_KEY_DOWN || event.type == SDL_EVENT_KEY_UP) {

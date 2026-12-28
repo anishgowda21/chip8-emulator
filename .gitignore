@@ -3,3 +3,4 @@ build/
 compile_commands.json
 roms/
 .DS_Store
+download-roms.sh
