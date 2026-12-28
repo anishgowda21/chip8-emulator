@@ -1,6 +1,8 @@
 # CHIP-8 Emulator
 
-A small CHIP-8 emulator written in C++ with SDL3 for graphics and sound.
+A small CHIP-8/SuperCHIP emulator written in C++17 with SDL3 for graphics and sound.
+
+It passes the [Timendus CHIP-8 test suite](https://github.com/Timendus/chip8-test-suite).
 
 ## Build
 
@@ -14,6 +16,7 @@ make
 
 ```sh
 ./build/chip8 <rom-path>
+./build/chip8 <rom-path> --schip
 ```
 
 For example:
@@ -21,6 +24,8 @@ For example:
 ```sh
 ./build/chip8 roms/game.ch8
 ```
+
+The optional `--schip` flag enables SuperCHIP mode. CHIP-8 mode is used by default.
 
 ## Controls
 
