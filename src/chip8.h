@@ -31,18 +31,20 @@ class Chip8 {
     void scrollLeft();
 
     Mode mode;
-    bool highres;
+    bool highres = false;
+    bool drewThisFrame = false;
+    Display pixels{};
+    int waitingKey = -1;
+    bool exited = false;
+
     std::array<std::uint8_t, 4096> memory{}; // 4KB Memory
     std::array<std::uint8_t, 16> v{};        // general-purpose variable registers
     std::array<std::uint8_t, 16> flags{};
     std::array<std::uint16_t, 16> stack{};
     std::array<bool, 16> keys{};
-    Display pixels{};
     std::uint16_t i = 0;      // 16-bit index register
     std::uint16_t pc = 0x200; // Program counter
     std::uint8_t sp = 0;      // stack pointer
     std::uint8_t delayTimer = 0;
     std::uint8_t soundTimer = 0;
-    int waitingKey = -1;
-    bool exited = false;
 };

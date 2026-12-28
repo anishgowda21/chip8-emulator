@@ -206,12 +206,18 @@ void Chip8::step() {
             break;
         case 0x1:
             v[x] = v[x] | v[y];
+            if (mode == Mode::Chip8)
+                v[0xF] = 0;
             break;
         case 0x2:
             v[x] = v[x] & v[y];
+            if (mode == Mode::Chip8)
+                v[0xF] = 0;
             break;
         case 0x3:
             v[x] = v[x] ^ v[y];
+            if (mode == Mode::Chip8)
+                v[0xF] = 0;
             break;
         case 0x4: {
             int sum = v[x] + v[y];
@@ -226,6 +232,8 @@ void Chip8::step() {
             break;
         }
         case 0x6: {
+            if (mode == Mode::Chip8)
+                v[x] = v[y];
             int flag = v[x] & 1;
             v[x] = v[x] >> 1;
             v[0xF] = flag;
@@ -238,6 +246,8 @@ void Chip8::step() {
             break;
         }
         case 0xE: {
+            if (mode == Mode::Chip8)
+                v[x] = v[y];
             int flag = v[x] >> 7;
             v[x] = v[x] << 1;
             v[0xF] = flag;
@@ -266,6 +276,15 @@ void Chip8::step() {
         v[x] = dist(rng) & nn;
         break;
     case 0xD000: {
+        // Chip8 can draw only one sprite per frame
+        if (mode == Mode::Chip8) {
+            if (drewThisFrame) {
+                pc -= 2; // try again next frame
+                break;
+            }
+            drewThisFrame = true;
+        }
+
         /*
         So in normal chip8 drawing instruction will carry x,y and n where n is
         the height of the sprite being drawn in pixels and width will be always
@@ -386,11 +405,15 @@ void Chip8::step() {
             for (int k = 0; k <= x; k++) {
                 memory.at(i + k) = v[k];
             }
+            if (mode == Mode::Chip8)
+                i += x + 1;
             break;
         case 0x65:
             for (int k = 0; k <= x; k++) {
                 v[k] = memory.at(i + k);
             }
+            if (mode == Mode::Chip8)
+                i += x + 1;
             break;
         case 0x75:
             if (mode != Mode::SuperChip) {
@@ -464,6 +487,7 @@ void Chip8::tickTimers() {
         delayTimer--;
     if (soundTimer > 0)
         soundTimer--;
+    drewThisFrame = false;
 }
 
 bool Chip8::setPixel(int x, int y) {
